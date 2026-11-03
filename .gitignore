@@ -1,0 +1,5 @@
+node_modules/
+*.log
+.DS_Store
+data/gamestore.db-shm
+data/gamestore.db-wal
