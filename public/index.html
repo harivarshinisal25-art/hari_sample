@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ta,en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FUN NIGHT – Tamil Movie & Song Games</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand" onclick="app.switchGame(1)">
+      <span class="brand-icon">🎬</span>
+      <div class="brand-text">
+        <h1>FUN NIGHT</h1>
+        <p>4 Tamil Movie & Song Games</p>
+      </div>
+    </div>
+
+    <!-- Navigation between 4 Games -->
+    <nav class="game-nav">
+      <button class="nav-btn active" id="nav-game-1" onclick="app.switchGame(1)">
+        <span>💬</span> 1. Dialogue Clues
+      </button>
+      <button class="nav-btn" id="nav-game-2" onclick="app.switchGame(2)">
+        <span>🎵</span> 2. Lyrics Dare
+      </button>
+      <button class="nav-btn" id="nav-game-3" onclick="app.switchGame(3)">
+        <span>🔀</span> 3. Mismatch Dialogue
+      </button>
+      <button class="nav-btn" id="nav-game-4" onclick="app.switchGame(4)">
+        <span>🔤</span> 4. Alphabet & Actor
+      </button>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <button class="btn-icon" id="btn-sound" onclick="app.toggleSound()" title="Toggle Sound Effects">
+        🔊
+      </button>
+      <button class="btn-icon" id="btn-fullscreen" onclick="app.toggleFullscreen()" title="Toggle Fullscreen">
+        ⛶
+      </button>
+      <a href="admin.html" class="admin-link-btn" title="Open Admin Panel">
+        ⚙️ Admin Panel
+      </a>
+    </div>
+  </header>
+
+  <!-- Team Scoreboard (Accessible everywhere) -->
+  <section class="scoreboard-wrapper">
+    <div class="scoreboard">
+      <!-- Team 1 -->
+      <div class="team-card team-1">
+        <div class="team-info">
+          <input type="text" class="team-name-input" id="team-1-name" value="Team 1" onchange="app.saveTeamNames()">
+          <div class="score-controls">
+            <button class="score-btn plus" onclick="app.adjustScore(1, 10)">+10</button>
+            <button class="score-btn plus" onclick="app.adjustScore(1, 5)">+5</button>
+            <button class="score-btn minus" onclick="app.adjustScore(1, -5)">-5</button>
+            <button class="score-btn minus" onclick="app.adjustScore(1, -10)">-10</button>
+          </div>
+        </div>
+        <div class="team-score" id="team-1-score" onclick="app.promptEditScore(1)">0</div>
+      </div>
+
+      <div class="scoreboard-vs">VS</div>
+
+      <!-- Team 2 -->
+      <div class="team-card team-2">
+        <div class="team-info">
+          <input type="text" class="team-name-input" id="team-2-name" value="Team 2" onchange="app.saveTeamNames()">
+          <div class="score-controls">
+            <button class="score-btn plus" onclick="app.adjustScore(2, 10)">+10</button>
+            <button class="score-btn plus" onclick="app.adjustScore(2, 5)">+5</button>
+            <button class="score-btn minus" onclick="app.adjustScore(2, -5)">-5</button>
+            <button class="score-btn minus" onclick="app.adjustScore(2, -10)">-10</button>
+          </div>
+        </div>
+        <div class="team-score" id="team-2-score" onclick="app.promptEditScore(2)">0</div>
+      </div>
+
+      <button class="score-reset-btn" onclick="app.resetScores()" title="Reset Scores">Reset Scores</button>
+    </div>
+  </section>
+
+  <!-- Main Game Arena -->
+  <main class="main-arena">
+
+    <!-- ==================== GAME 1: GUESS THE MOVIE FROM DIALOGUES ==================== -->
+    <section class="game-view active" id="view-game-1">
+      <div class="game-top-bar">
+        <div class="game-meta">
+          <h2><span>💬</span> Guess the Movie from Dialogues</h2>
+          <p>Clue 1: Hard (60s) ➔ Clue 2: Medium (30s) ➔ Clue 3: Easy (10s) ➔ Popup Reveal</p>
+        </div>
+        <div class="challenge-counter" id="g1-counter">Challenge: 0 / 0</div>
+      </div>
+
+      <!-- Empty state container if no challenges entered -->
+      <div id="g1-empty" class="empty-state" style="display: none;">
+        <div class="empty-icon">🎬</div>
+        <h3>No Dialogue Challenges Yet</h3>
+        <p>Login to the Admin Panel to enter movie names and their 3 dialogues (Hard, Medium, Easy).</p>
+        <a href="admin.html" class="btn btn-primary">Go to Admin Panel</a>
+      </div>
+
+      <!-- Active Game 1 Container -->
+      <div id="g1-active-container" class="game-stage-container">
+        <!-- Universal Timer -->
+        <div class="timer-container">
+          <div class="timer-circle" id="g1-timer-circle">
+            <span class="timer-number" id="g1-timer-display">60</span>
+          </div>
+          <div class="timer-bar-wrap">
+            <div class="timer-bar-fill" id="g1-timer-bar"></div>
+          </div>
+        </div>
+
+        <!-- 3 Dialogues Progression -->
+        <div class="dialogue-clues-wrapper">
+          <!-- Clue 1: Hard -->
+          <div class="clue-card active" id="g1-card-1">
+            <div class="clue-badge hard">🔥 Clue 1: Hard (60 Seconds)</div>
+            <div class="clue-text" id="g1-text-1">Loading dialogue...</div>
+          </div>
+
+          <!-- Clue 2: Medium -->
+          <div class="clue-card locked" id="g1-card-2">
+            <div class="clue-badge medium">⚡ Clue 2: Medium (30 Seconds)</div>
+            <div class="clue-text" id="g1-text-2">Locked until Clue 1 expires</div>
+          </div>
+
+          <!-- Clue 3: Easy -->
+          <div class="clue-card locked" id="g1-card-3">
+            <div class="clue-badge easy">✨ Clue 3: Easy (10 Seconds)</div>
+            <div class="clue-text" id="g1-text-3">Locked until Clue 2 expires</div>
+          </div>
+        </div>
+
+        <!-- Controls Toolbar -->
+        <div class="controls-toolbar">
+          <button class="btn btn-primary" id="g1-btn-start" onclick="game1.toggleTimer()">
+            ▶ Start Clue 1 (60s)
+          </button>
+          <button class="btn btn-secondary" onclick="game1.skipToNextClue()">
+            ⏩ Next Clue
+          </button>
+          <button class="btn btn-secondary" onclick="game1.resetCurrentStageTimer()">
+            ↺ Reset Timer
+          </button>
+          <button class="btn btn-reveal" onclick="game1.revealAnswer()">
+            🔍 Reveal Movie Name
+          </button>
+          <button class="btn btn-secondary" onclick="game1.nextChallenge()">
+            ⏭ Next Movie
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME 2: GUESS MISSING LYRICS – FLOUR FACE DARE ==================== -->
+    <section class="game-view" id="view-game-2">
+      <div class="game-top-bar">
+        <div class="game-meta">
+          <h2><span>🎵</span> Guess the Missing Lyrics – Flour Face Dare</h2>
+          <p>Listen to the music section, guess the blanked words within the timer, or face the Flour Dare!</p>
+        </div>
+        <div class="challenge-counter" id="g2-counter">Song: 0 / 0</div>
+      </div>
+
+      <!-- Empty state container if no challenges entered -->
+      <div id="g2-empty" class="empty-state" style="display: none;">
+        <div class="empty-icon">🎤</div>
+        <h3>No Song Challenges Yet</h3>
+        <p>Login to the Admin Panel to enter song lyrics, blanked words, audio files or YouTube links.</p>
+        <a href="admin.html" class="btn btn-primary">Go to Admin Panel</a>
+      </div>
+
+      <!-- Active Game 2 Container -->
+      <div id="g2-active-container" class="game-stage-container">
+        <!-- Timer -->
+        <div class="timer-container">
+          <div class="timer-circle" id="g2-timer-circle">
+            <span class="timer-number" id="g2-timer-display">30</span>
+          </div>
+          <div class="timer-bar-wrap">
+            <div class="timer-bar-fill" id="g2-timer-bar"></div>
+          </div>
+        </div>
+
+        <div class="lyrics-stage-wrapper">
+          <!-- Song Title Banner -->
+          <div class="song-title-badge">
+            <h3 id="g2-song-title">Song Name</h3>
+            <p id="g2-movie-title">Movie Name</p>
+          </div>
+
+          <!-- Lyrics Display with Blanks -->
+          <div class="lyrics-box" id="g2-lyrics-box">
+            Loading lyrics...
+          </div>
+
+          <!-- Audio playback status -->
+          <div class="audio-player-status" id="g2-audio-status">
+            <div class="audio-pulse-indicator" id="g2-audio-pulse"></div>
+            <span id="g2-audio-status-text">Audio Ready</span>
+            <button class="btn-icon" style="width: 28px; height: 28px; font-size: 0.8rem;" onclick="game2.toggleAudioManual()" title="Toggle Audio">
+              ⏯
+            </button>
+          </div>
+        </div>
+
+        <!-- Hidden YT container & Audio element -->
+        <div id="g2-yt-player-container" style="position: absolute; left: -9999px; top: -9999px; width: 200px; height: 200px;"></div>
+        <audio id="g2-audio-element" preload="auto"></audio>
+
+        <!-- Controls Toolbar -->
+        <div class="controls-toolbar">
+          <button class="btn btn-primary" id="g2-btn-start" onclick="game2.toggleRound()">
+            ▶ Start Round & Music
+          </button>
+          <button class="btn btn-secondary" onclick="game2.stopMusicManual()">
+            ⏹ Stop Music
+          </button>
+          <button class="btn btn-reveal" onclick="game2.revealLyrics()">
+            📜 Reveal Original Lyrics
+          </button>
+          <button class="btn btn-dare" onclick="game2.triggerFlourDare()">
+            🎭 FLOUR FACE DARE!
+          </button>
+          <button class="btn btn-secondary" onclick="game2.nextChallenge()">
+            ⏭ Next Song
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME 3: MISMATCH THE DIALOGUE ==================== -->
+    <section class="game-view" id="view-game-3">
+      <div class="game-top-bar">
+        <div class="game-meta">
+          <h2><span>🔀</span> Mismatch the Dialogue</h2>
+          <p>The words of the Tamil dialogue are scrambled. Orally arrange and recite the exact original dialogue!</p>
+        </div>
+        <div class="challenge-counter" id="g3-counter">Challenge: 0 / 0</div>
+      </div>
+
+      <!-- Empty state container if no challenges entered -->
+      <div id="g3-empty" class="empty-state" style="display: none;">
+        <div class="empty-icon">🧩</div>
+        <h3>No Mismatch Challenges Yet</h3>
+        <p>Login to the Admin Panel to enter Tamil dialogues for the mismatch game.</p>
+        <a href="admin.html" class="btn btn-primary">Go to Admin Panel</a>
+      </div>
+
+      <!-- Active Game 3 Container -->
+      <div id="g3-active-container" class="game-stage-container">
+        <!-- Timer -->
+        <div class="timer-container">
+          <div class="timer-circle" id="g3-timer-circle">
+            <span class="timer-number" id="g3-timer-display">45</span>
+          </div>
+          <div class="timer-bar-wrap">
+            <div class="timer-bar-fill" id="g3-timer-bar"></div>
+          </div>
+        </div>
+
+        <div class="mismatch-wrapper">
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">
+            Scrambled Word Order (Every original word used exactly once):
+          </p>
+
+          <!-- Shuffled word chips -->
+          <div class="shuffled-words-grid" id="g3-words-grid">
+            <!-- Shuffled words injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Controls Toolbar -->
+        <div class="controls-toolbar">
+          <button class="btn btn-primary" id="g3-btn-start" onclick="game3.toggleTimer()">
+            ▶ Start Timer (45s)
+          </button>
+          <button class="btn btn-secondary" onclick="game3.resetTimer()">
+            ↺ Reset Timer
+          </button>
+          <button class="btn btn-secondary" onclick="game3.reshuffle()">
+            🔀 Reshuffle Order
+          </button>
+          <button class="btn btn-reveal" onclick="game3.revealAnswer()">
+            🔍 Reveal Original Dialogue
+          </button>
+          <button class="btn btn-secondary" onclick="game3.nextChallenge()">
+            ⏭ Next Dialogue
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME 4: ALPHABET AND ACTOR MOVIE CHALLENGE ==================== -->
+    <section class="game-view" id="view-game-4">
+      <div class="game-top-bar">
+        <div class="game-meta">
+          <h2><span>🔤</span> Alphabet & Actor Movie Challenge</h2>
+          <p>Orally name a Tamil movie that starts with the displayed Alphabet and matches the Person!</p>
+        </div>
+        <div class="challenge-counter" id="g4-counter">Challenge: 0 / 0</div>
+      </div>
+
+      <!-- Empty state container if no challenges entered -->
+      <div id="g4-empty" class="empty-state" style="display: none;">
+        <div class="empty-icon">🌟</div>
+        <h3>No Alphabet & Actor Challenges Yet</h3>
+        <p>Login to the Admin Panel to enter Alphabet letters, actors/directors, and valid matching movies.</p>
+        <a href="admin.html" class="btn btn-primary">Go to Admin Panel</a>
+      </div>
+
+      <!-- Active Game 4 Container -->
+      <div id="g4-active-container" class="game-stage-container">
+        <!-- Timer -->
+        <div class="timer-container">
+          <div class="timer-circle" id="g4-timer-circle">
+            <span class="timer-number" id="g4-timer-display">30</span>
+          </div>
+          <div class="timer-bar-wrap">
+            <div class="timer-bar-fill" id="g4-timer-bar"></div>
+          </div>
+        </div>
+
+        <div class="actor-stage-wrapper">
+          <!-- Big Alphabet Letter -->
+          <div class="alphabet-letter-tile" id="g4-alphabet-tile">A</div>
+
+          <!-- Person & Category Card -->
+          <div class="actor-meta-card">
+            <div class="category-tag" id="g4-category-tag">Hero</div>
+            <div class="person-name-display" id="g4-person-name">Loading Person...</div>
+          </div>
+        </div>
+
+        <!-- Controls Toolbar -->
+        <div class="controls-toolbar">
+          <button class="btn btn-primary" id="g4-btn-start" onclick="game4.toggleTimer()">
+            ▶ Start Timer (30s)
+          </button>
+          <button class="btn btn-secondary" onclick="game4.resetTimer()">
+            ↺ Reset Timer
+          </button>
+          <button class="btn btn-reveal" onclick="game4.revealAnswer()">
+            📜 Reveal Accepted Movies
+          </button>
+          <button class="btn btn-secondary" onclick="game4.nextChallenge()">
+            ⏭ Next Challenge
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== UNIVERSAL REVEAL MODAL ==================== -->
+  <div class="modal-overlay" id="modal-reveal">
+    <div class="modal-content">
+      <div class="modal-header-icon" id="modal-reveal-icon">🏆</div>
+      <h2 class="modal-title" id="modal-reveal-title">Correct Movie Answer</h2>
+      <p class="modal-subtitle" id="modal-reveal-subtitle">Host verified answer</p>
+
+      <div class="revealed-answer-box">
+        <div class="revealed-title" id="modal-reveal-content">Answer</div>
+        <div class="revealed-subtitle" id="modal-reveal-extra"></div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.5rem;">
+        <button class="btn btn-success" onclick="app.awardPointsAndClose(1, 10)">
+          +10 Team 1
+        </button>
+        <button class="btn btn-success" onclick="app.awardPointsAndClose(2, 10)">
+          +10 Team 2
+        </button>
+        <button class="btn btn-secondary" onclick="app.closeModal('modal-reveal')">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOUR FACE DARE MODAL ==================== -->
+  <div class="modal-overlay" id="modal-dare">
+    <div class="modal-content dare-modal-content">
+      <div class="modal-header-icon">🎭🍚</div>
+      <div class="dare-text-banner">FLOUR FACE DARE!</div>
+      <div class="dare-description" id="modal-dare-text">
+        Apply flour on the face!
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        The team failed to guess the missing lyrics in time or gave an incorrect answer!
+      </p>
+
+      <div style="margin-top: 2rem;">
+        <button class="btn btn-primary" onclick="app.closeModal('modal-dare')">
+          Dare Completed! Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio elements for buzzer / chime effects (Synthesized using Web Audio API in app.js) -->
+
+  <script src="js/app.js"></script>
+</body>
+</html>

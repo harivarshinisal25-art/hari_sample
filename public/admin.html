@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ta,en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fun Night – Admin Dashboard</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- ==================== AUTH SCREEN (LOGIN) ==================== -->
+  <div class="auth-container" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">🎬🔐</div>
+      <h2>Host Admin Panel</h2>
+      <p>Secure login to manage your Tamil movie & song challenges permanently in the database.</p>
+      
+      <div class="alert alert-info" id="login-info-box" style="text-align: left; font-size: 0.8rem; margin-bottom: 1rem;">
+        💡 <b>Default password:</b> <code>admin123</code><br>
+        (You can update this anytime in Settings).
+      </div>
+
+      <div id="login-error-alert" class="alert alert-danger" style="display: none;"></div>
+
+      <form id="login-form" onsubmit="admin.handleLogin(event)">
+        <div class="form-group" style="text-align: left;">
+          <label for="admin-password">Admin Password <span class="required">*</span></label>
+          <input type="password" id="admin-password" class="form-control" placeholder="Enter admin password..." required autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+          Unlock Admin Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN ADMIN DASHBOARD ==================== -->
+  <div class="admin-layout" id="admin-screen" style="display: none;">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <span style="font-size: 1.5rem;">🎬</span>
+        <div>
+          <h1>Fun Night</h1>
+          <span style="font-size: 0.72rem; color: var(--text-secondary);">Content Management</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="admin.showTab('overview')" id="nav-tab-overview">
+          <span>📊</span> Overview
+        </button>
+        <button class="nav-item" onclick="admin.showTab('game1')" id="nav-tab-game1">
+          <span>💬</span> Game 1: Dialogues
+          <span class="nav-badge" id="badge-game1">0</span>
+        </button>
+        <button class="nav-item" onclick="admin.showTab('game2')" id="nav-tab-game2">
+          <span>🎵</span> Game 2: Lyrics Dare
+          <span class="nav-badge" id="badge-game2">0</span>
+        </button>
+        <button class="nav-item" onclick="admin.showTab('game3')" id="nav-tab-game3">
+          <span>🔀</span> Game 3: Mismatch
+          <span class="nav-badge" id="badge-game3">0</span>
+        </button>
+        <button class="nav-item" onclick="admin.showTab('game4')" id="nav-tab-game4">
+          <span>🔤</span> Game 4: Alphabet
+          <span class="nav-badge" id="badge-game4">0</span>
+        </button>
+        <button class="nav-item" onclick="admin.showTab('backup')" id="nav-tab-backup">
+          <span>💾</span> Backup & Restore
+        </button>
+        <button class="nav-item" onclick="admin.showTab('settings')" id="nav-tab-settings">
+          <span>⚙️</span> Admin Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="btn btn-secondary" style="width: 100%; justify-content: center;">
+          🎮 Launch Game Arena
+        </a>
+        <button class="btn btn-danger" onclick="admin.logout()" style="width: 100%; justify-content: center;">
+          🚪 Log Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div style="font-weight: 700; color: #fff;" id="topbar-title">Overview & Statistics</div>
+        <div>
+          <a href="index.html" target="_blank" class="btn btn-secondary btn-sm">
+            Open Player Display ↗
+          </a>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <!-- ==================== TAB: OVERVIEW ==================== -->
+        <div class="tab-pane active" id="pane-overview">
+          <div class="section-header">
+            <div>
+              <h2><span>📊</span> Games Content Overview</h2>
+              <p>Manage all challenges manually entered for the 4 Tamil movie & song games.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card" onclick="admin.showTab('game1')" style="cursor: pointer;">
+              <div class="stat-icon" style="color: #fbbf24;">💬</div>
+              <div class="stat-info">
+                <h4>Game 1: Dialogues</h4>
+                <div class="stat-value" id="stat-count-1">0</div>
+              </div>
+            </div>
+
+            <div class="stat-card" onclick="admin.showTab('game2')" style="cursor: pointer;">
+              <div class="stat-icon" style="color: #ec4899;">🎵</div>
+              <div class="stat-info">
+                <h4>Game 2: Lyrics Dare</h4>
+                <div class="stat-value" id="stat-count-2">0</div>
+              </div>
+            </div>
+
+            <div class="stat-card" onclick="admin.showTab('game3')" style="cursor: pointer;">
+              <div class="stat-icon" style="color: #8b5cf6;">🔀</div>
+              <div class="stat-info">
+                <h4>Game 3: Mismatch</h4>
+                <div class="stat-value" id="stat-count-3">0</div>
+              </div>
+            </div>
+
+            <div class="stat-card" onclick="admin.showTab('game4')" style="cursor: pointer;">
+              <div class="stat-icon" style="color: #06b6d4;">🔤</div>
+              <div class="stat-info">
+                <h4>Game 4: Alphabet</h4>
+                <div class="stat-value" id="stat-count-4">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info">
+            <span>ℹ️</span>
+            <div>
+              <b>Zero Invented Content Guarantee:</b> This application strictly uses only the content you enter here. No Tamil movie names, dialogues, or lyrics are ever automatically generated.
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: GAME 1 DIALOGUES ==================== -->
+        <div class="tab-pane" id="pane-game1">
+          <div class="section-header">
+            <div>
+              <h2><span>💬</span> Game 1: Guess the Movie from Dialogues</h2>
+              <p>Enter the correct Movie Name and the 3 Dialogues (Hard: 60s, Medium: 30s, Easy: 10s).</p>
+            </div>
+            <button class="btn btn-primary" onclick="admin.openModalG1()">
+              ➕ Add Dialogue Challenge
+            </button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Movie Name (Answer)</th>
+                    <th>Clue 1 – Hard (60s)</th>
+                    <th>Clue 2 – Medium (30s)</th>
+                    <th>Clue 3 – Easy (10s)</th>
+                    <th style="width: 140px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-game1">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: GAME 2 LYRICS DARE ==================== -->
+        <div class="tab-pane" id="pane-game2">
+          <div class="section-header">
+            <div>
+              <h2><span>🎵</span> Game 2: Guess the Missing Lyrics – Flour Face Dare</h2>
+              <p>Enter song lyrics, select blanked words, configure audio clip (Upload or YouTube), and timer.</p>
+            </div>
+            <button class="btn btn-primary" onclick="admin.openModalG2()">
+              ➕ Add Song Challenge
+            </button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Song & Movie</th>
+                    <th>Blanked Lyrics</th>
+                    <th>Music Source</th>
+                    <th>Clip Timestamps</th>
+                    <th>Timer</th>
+                    <th style="width: 140px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-game2">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: GAME 3 MISMATCH DIALOGUE ==================== -->
+        <div class="tab-pane" id="pane-game3">
+          <div class="section-header">
+            <div>
+              <h2><span>🔀</span> Game 3: Mismatch the Dialogue</h2>
+              <p>Enter the original Tamil dialogue. Words are automatically scrambled for players during the game.</p>
+            </div>
+            <button class="btn btn-primary" onclick="admin.openModalG3()">
+              ➕ Add Mismatch Challenge
+            </button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Original Dialogue</th>
+                    <th>Movie Name (Optional)</th>
+                    <th style="width: 140px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-game3">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: GAME 4 ALPHABET & ACTOR ==================== -->
+        <div class="tab-pane" id="pane-game4">
+          <div class="section-header">
+            <div>
+              <h2><span>🔤</span> Game 4: Alphabet and Actor Movie Challenge</h2>
+              <p>Enter Alphabet (A–Z), Category, Person Name, and acceptable Tamil movie names.</p>
+            </div>
+            <button class="btn btn-primary" onclick="admin.openModalG4()">
+              ➕ Add Alphabet Challenge
+            </button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">Letter</th>
+                    <th>Category</th>
+                    <th>Person's Name</th>
+                    <th>Valid Matching Movies</th>
+                    <th style="width: 140px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-game4">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: BACKUP & RESTORE ==================== -->
+        <div class="tab-pane" id="pane-backup">
+          <div class="section-header">
+            <div>
+              <h2><span>💾</span> Permanent Database Backup & Restore</h2>
+              <p>Export your full question bank as a JSON backup or import previously saved content.</p>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom: 2rem;">
+            <!-- Export Card -->
+            <div class="table-card" style="padding: 1.5rem;">
+              <h3 style="margin-bottom: 0.5rem; color: #fff;">Export Question Bank</h3>
+              <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem;">
+                Download a complete JSON file containing all 4 games challenges permanently stored in SQLite.
+              </p>
+              <button class="btn btn-blue" onclick="admin.exportData()">
+                📥 Download Backup JSON
+              </button>
+            </div>
+
+            <!-- Import Card -->
+            <div class="table-card" style="padding: 1.5rem;">
+              <h3 style="margin-bottom: 0.5rem; color: #fff;">Import Questions</h3>
+              <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem;">
+                Upload a JSON backup file to merge or replace game content.
+              </p>
+              <div class="form-group">
+                <input type="file" id="import-file" class="form-control" accept=".json">
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-primary" onclick="admin.importData('merge')">
+                  Merge into Existing
+                </button>
+                <button class="btn btn-danger" onclick="admin.importData('replace')">
+                  Replace All Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: SETTINGS ==================== -->
+        <div class="tab-pane" id="pane-settings">
+          <div class="section-header">
+            <div>
+              <h2><span>⚙️</span> Admin Security Settings</h2>
+              <p>Change your secure Admin Panel password.</p>
+            </div>
+          </div>
+
+          <div class="table-card" style="padding: 1.75rem; max-width: 500px;">
+            <div id="password-alert" class="alert" style="display: none;"></div>
+            <form id="change-password-form" onsubmit="admin.handleChangePassword(event)">
+              <div class="form-group">
+                <label>Current Password <span class="required">*</span></label>
+                <input type="password" id="pw-current" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>New Password <span class="required">*</span></label>
+                <input type="password" id="pw-new" class="form-control" required minlength="4">
+              </div>
+              <div class="form-group">
+                <label>Confirm New Password <span class="required">*</span></label>
+                <input type="password" id="pw-confirm" class="form-control" required minlength="4">
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">
+                Update Password
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: GAME 1 FORM ==================== -->
+  <div class="modal-backdrop" id="modal-g1">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-g1-title">Add Dialogue Challenge</h3>
+        <button class="modal-close" onclick="admin.closeModal('modal-g1')">&times;</button>
+      </div>
+      <form id="form-g1" onsubmit="admin.submitG1(event)">
+        <div class="modal-body">
+          <input type="hidden" id="g1-id">
+          <div class="form-group">
+            <label>Movie Name (Correct Answer) <span class="required">*</span></label>
+            <input type="text" id="g1-movie" class="form-control" placeholder="e.g. Baashha, Vikram, Anniyan..." required>
+            <span class="form-help">Strictly kept hidden from players until reveal or timer expires.</span>
+          </div>
+
+          <div class="form-group">
+            <label>Dialogue 1 – Hard (Displayed for 60s) <span class="required">*</span></label>
+            <textarea id="g1-d1" class="form-control" placeholder="Enter the hardest clue dialogue..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Dialogue 2 – Medium (Displayed for 30s) <span class="required">*</span></label>
+            <textarea id="g1-d2" class="form-control" placeholder="Enter the medium clue dialogue..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Dialogue 3 – Easy (Displayed for 10s) <span class="required">*</span></label>
+            <textarea id="g1-d3" class="form-control" placeholder="Enter the easiest clue dialogue..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="admin.closeModal('modal-g1')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Dialogue Challenge</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GAME 2 FORM ==================== -->
+  <div class="modal-backdrop" id="modal-g2">
+    <div class="modal-box" style="max-width: 750px;">
+      <div class="modal-header">
+        <h3 id="modal-g2-title">Add Lyrics Dare Challenge</h3>
+        <button class="modal-close" onclick="admin.closeModal('modal-g2')">&times;</button>
+      </div>
+      <form id="form-g2" onsubmit="admin.submitG2(event)">
+        <div class="modal-body">
+          <input type="hidden" id="g2-id">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Song Name <span class="required">*</span></label>
+              <input type="text" id="g2-song" class="form-control" placeholder="e.g. Vaseegara, Neruppu Da..." required>
+            </div>
+            <div class="form-group">
+              <label>Movie Name (Optional)</label>
+              <input type="text" id="g2-movie" class="form-control" placeholder="e.g. Minnale, Kabali...">
+            </div>
+          </div>
+
+          <!-- Original Lyrics & Word Selector -->
+          <div class="form-group">
+            <label>Full Original Song Lyrics <span class="required">*</span></label>
+            <textarea id="g2-original-lyrics" class="form-control" style="min-height: 100px;" placeholder="Paste the original Tamil or Tanglish lyrics here..." required oninput="admin.updateInteractiveBlankSelector()"></textarea>
+            <span class="form-help">After pasting, click the words below to replace them with blanks, OR manually wrap them in brackets like [word].</span>
+          </div>
+
+          <div class="form-group">
+            <label>Interactive Word Blank Selector (Click words to blank/unblank):</label>
+            <div class="interactive-words-container" id="g2-words-container">
+              <span style="color: var(--text-muted); font-size: 0.85rem;">Type or paste original lyrics above to select blanks.</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Blanked Lyrics Preview (Displayed to players) <span class="required">*</span></label>
+            <textarea id="g2-blanked-lyrics" class="form-control" style="min-height: 70px;" placeholder="Words enclosed in [ ] will be replaced with blanks during the game" required></textarea>
+          </div>
+
+          <!-- Music Source Selection -->
+          <div class="form-group">
+            <label>Music Source <span class="required">*</span></label>
+            <div style="display: flex; gap: 1.5rem; margin-top: 0.25rem;">
+              <label style="cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+                <input type="radio" name="music_source" value="upload" id="source-upload" checked onchange="admin.toggleMusicSource()">
+                Upload Audio File (MP3, WAV, M4A)
+              </label>
+              <label style="cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+                <input type="radio" name="music_source" value="youtube" id="source-yt" onchange="admin.toggleMusicSource()">
+                YouTube Video Link
+              </label>
+            </div>
+          </div>
+
+          <!-- Upload section -->
+          <div id="g2-upload-section" class="form-group">
+            <label>Audio File (MP3, WAV, M4A)</label>
+            <input type="file" id="g2-audio-file" class="form-control" accept=".mp3,.wav,.m4a,audio/*" onchange="admin.handleAudioUpload(event)">
+            <input type="hidden" id="g2-uploaded-url">
+            <input type="hidden" id="g2-original-filename">
+            <div id="g2-audio-preview" class="audio-preview-box" style="display: none;">
+              <audio id="g2-modal-audio" controls style="width: 100%; height: 36px;"></audio>
+            </div>
+          </div>
+
+          <!-- YouTube section -->
+          <div id="g2-youtube-section" class="form-group" style="display: none;">
+            <label>YouTube Video Link</label>
+            <input type="url" id="g2-yt-url" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+            <span class="form-help">Uses official YouTube embedded player. Never extracts audio.</span>
+          </div>
+
+          <!-- Clip Timestamps & Timer -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Clip Start Timestamp (Seconds)</label>
+              <input type="number" id="g2-start" class="form-control" placeholder="0" min="0" step="1" value="0">
+            </div>
+            <div class="form-group">
+              <label>Clip End Timestamp (Seconds)</label>
+              <input type="number" id="g2-end" class="form-control" placeholder="e.g. 45" min="1" step="1">
+            </div>
+            <div class="form-group">
+              <label>Guessing Timer <span class="required">*</span></label>
+              <select id="g2-timer" class="form-control" required>
+                <option value="30">30 Seconds</option>
+                <option value="35">35 Seconds</option>
+                <option value="40">40 Seconds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Dare Text</label>
+            <input type="text" id="g2-dare" class="form-control" value="Apply flour on the face" required>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="admin.closeModal('modal-g2')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Song Challenge</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GAME 3 FORM ==================== -->
+  <div class="modal-backdrop" id="modal-g3">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-g3-title">Add Dialogue Mismatch Challenge</h3>
+        <button class="modal-close" onclick="admin.closeModal('modal-g3')">&times;</button>
+      </div>
+      <form id="form-g3" onsubmit="admin.submitG3(event)">
+        <div class="modal-body">
+          <input type="hidden" id="g3-id">
+          
+          <div class="form-group">
+            <label>Original Tamil Dialogue <span class="required">*</span></label>
+            <textarea id="g3-dialogue" class="form-control" style="min-height: 100px;" placeholder="Enter the exact original Tamil dialogue..." required></textarea>
+            <span class="form-help">During the game, every single word entered here is automatically shuffled without altering, removing, or adding any word.</span>
+          </div>
+
+          <div class="form-group">
+            <label>Associated Movie Name (Optional)</label>
+            <input type="text" id="g3-movie" class="form-control" placeholder="e.g. Thalapathi, Mudhalvan...">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="admin.closeModal('modal-g3')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Mismatch Challenge</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GAME 4 FORM ==================== -->
+  <div class="modal-backdrop" id="modal-g4">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-g4-title">Add Alphabet & Actor Challenge</h3>
+        <button class="modal-close" onclick="admin.closeModal('modal-g4')">&times;</button>
+      </div>
+      <form id="form-g4" onsubmit="admin.submitG4(event)">
+        <div class="modal-body">
+          <input type="hidden" id="g4-id">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Alphabet (A–Z) <span class="required">*</span></label>
+              <input type="text" id="g4-alphabet" class="form-control" maxlength="1" placeholder="e.g. B, K, S..." required style="text-transform: uppercase;">
+            </div>
+            <div class="form-group">
+              <label>Category <span class="required">*</span></label>
+              <select id="g4-category" class="form-control" required>
+                <option value="Hero">Hero</option>
+                <option value="Heroine">Heroine</option>
+                <option value="Director">Director</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Person's Name <span class="required">*</span></label>
+            <input type="text" id="g4-person" class="form-control" placeholder="e.g. Rajinikanth, Nayanthara, Mani Ratnam..." required>
+          </div>
+
+          <div class="form-group">
+            <label>Valid Movie Names Matching Alphabet & Person <span class="required">*</span></label>
+            <textarea id="g4-movies" class="form-control" style="min-height: 90px;" placeholder="Enter comma or newline-separated valid movie names (e.g. Baashha, Billa, Baba)..." required></textarea>
+            <span class="form-help">Strictly kept hidden until host clicks Reveal Accepted Movies.</span>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="admin.closeModal('modal-g4')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Challenge</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
