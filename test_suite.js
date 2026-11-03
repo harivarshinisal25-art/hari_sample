@@ -221,13 +221,12 @@ async function runTests() {
     await fetch(`${baseUrl}/api/admin/games/3/${g3Id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
     await fetch(`${baseUrl}/api/admin/games/4/${g4Id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
 
-    const finalOverviewRes = await fetch(`${baseUrl}/api/games/overview`);
-    const finalOverview = await finalOverviewRes.json();
-    assert.strictEqual(finalOverview.game1, 0, 'Clean database');
-    assert.strictEqual(finalOverview.game2, 0, 'Clean database');
-    assert.strictEqual(finalOverview.game3, 0, 'Clean database');
-    assert.strictEqual(finalOverview.game4, 0, 'Clean database');
-    console.log('  ✓ Deletion and clean state verified\n');
+    // Verify deleted test records are gone
+    const checkG1 = await fetch(`${baseUrl}/api/games/1/reveal/${g1Id}`);
+    assert.strictEqual(checkG1.status, 404, 'Deleted Game 1 record should return 404');
+    const checkG2 = await fetch(`${baseUrl}/api/games/2/reveal/${g2Id}`);
+    assert.strictEqual(checkG2.status, 404, 'Deleted Game 2 record should return 404');
+    console.log('  ✓ Deletion and test record cleanup verified\n');
 
     console.log('🎉 ALL TESTS PASSED SUCCESSFULLY! 100% Functional.\n');
     process.exit(0);

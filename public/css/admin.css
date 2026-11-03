@@ -395,10 +395,22 @@ textarea.form-control {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-backdrop.active {
   display: flex;
+}
+
+/* Prevent background page scrolling when modal is open */
+body.modal-open {
+  overflow: hidden !important;
+}
+
+body.modal-open .admin-main {
+  overflow: hidden !important;
 }
 
 .modal-box {
@@ -407,24 +419,41 @@ textarea.form-control {
   border-radius: var(--radius-md);
   width: 100%;
   max-width: 650px;
-  max-height: 90vh;
+  max-height: 85vh;
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 45px rgba(0,0,0,0.6);
   animation: modalScale 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
-@keyframes modalScale {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+/* Game 2 (Lyrics Dare) requires wider canvas for full lyrics and selectors */
+#modal-g2 .modal-box {
+  max-width: 780px;
+}
+
+/* Ensure modal form participates in flex layout so modal-body can scroll */
+.modal-box form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .modal-header {
-  padding: 1.25rem 1.5rem;
+  padding: 1.15rem 1.5rem;
   border-bottom: 1px solid var(--admin-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
+  background: var(--admin-sidebar);
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
 .modal-header h3 {
@@ -439,16 +468,47 @@ textarea.form-control {
   color: var(--text-muted);
   font-size: 1.4rem;
   cursor: pointer;
+  line-height: 1;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
 }
 
 .modal-close:hover {
   color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .modal-body {
   padding: 1.5rem;
   overflow-y: auto;
-  flex: 1;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+/* Smooth, modern custom scrollbar for modal body */
+.modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  background: #3b434d;
+  border-radius: 4px;
+  border: 2px solid var(--admin-sidebar);
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-blue);
 }
 
 .modal-footer {
@@ -456,7 +516,14 @@ textarea.form-control {
   border-top: 1px solid var(--admin-border);
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 0.75rem;
+  flex-shrink: 0;
+  background: var(--admin-sidebar);
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.25);
 }
 
 /* Interactive Blank Selector for Game 2 */
@@ -474,11 +541,27 @@ textarea.form-control {
   gap: 0.4rem;
   margin-top: 0.5rem;
   line-height: 1.8;
-  max-height: 220px;
+  max-height: 190px;
   overflow-y: auto;
-  padding: 0.5rem;
+  padding: 0.75rem;
   border: 1px dashed var(--admin-border);
-  border-radius: 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.interactive-words-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.interactive-words-container::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.interactive-words-container::-webkit-scrollbar-thumb {
+  background: #3b434d;
+  border-radius: 3px;
 }
 
 .selector-word {
@@ -590,7 +673,34 @@ textarea.form-control {
   margin-top: 0.2rem;
 }
 
-/* Mobile responsive */
+/* MacBook screens & shorter height displays */
+@media (max-height: 850px) {
+  .modal-backdrop {
+    padding: 1rem 0.75rem;
+    align-items: flex-start;
+  }
+  .modal-box {
+    max-height: 90vh;
+    margin: auto 0;
+  }
+  .modal-header {
+    padding: 0.85rem 1.25rem;
+  }
+  .modal-body {
+    padding: 1.15rem 1.25rem;
+  }
+  .modal-footer {
+    padding: 0.75rem 1.25rem;
+  }
+  .form-group {
+    margin-bottom: 0.9rem;
+  }
+  .interactive-words-container {
+    max-height: 150px;
+  }
+}
+
+/* Mobile & Tablet responsive */
 @media (max-width: 768px) {
   body {
     flex-direction: column;
@@ -610,5 +720,24 @@ textarea.form-control {
   }
   .admin-body {
     padding: 1rem;
+  }
+  .modal-backdrop {
+    padding: 0.5rem;
+    align-items: flex-start;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 100% !important;
+    max-height: 94vh;
+    margin: auto 0;
+    border-radius: var(--radius-sm);
+  }
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 1rem;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
   }
 }

@@ -6,11 +6,33 @@ const admin = {
   g2SelectedBlanks: new Set(),
 
   init() {
+    this.setupModalEvents();
     if (this.token) {
       this.verifyAuth();
     } else {
       this.showAuth();
     }
+  },
+
+  setupModalEvents() {
+    // Close modal when clicking on the backdrop outside the modal box
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          admin.closeModal(backdrop.id);
+        }
+      });
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const activeModal = document.querySelector('.modal-backdrop.active');
+        if (activeModal) {
+          admin.closeModal(activeModal.id);
+        }
+      }
+    });
   },
 
   // ==================== AUTHENTICATION ====================
@@ -843,12 +865,22 @@ const admin = {
 
   openModal(id) {
     const el = document.getElementById(id);
-    if (el) el.classList.add('active');
+    if (el) {
+      el.classList.add('active');
+      document.body.classList.add('modal-open');
+      const body = el.querySelector('.modal-body');
+      if (body) body.scrollTop = 0;
+    }
   },
 
   closeModal(id) {
     const el = document.getElementById(id);
-    if (el) el.classList.remove('active');
+    if (el) {
+      el.classList.remove('active');
+    }
+    if (!document.querySelector('.modal-backdrop.active')) {
+      document.body.classList.remove('modal-open');
+    }
   },
 
   escapeHtml(str) {
