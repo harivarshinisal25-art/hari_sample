@@ -3,3 +3,5 @@ node_modules/
 .DS_Store
 data/gamestore.db-shm
 data/gamestore.db-wal
+node_modules/
+node_modules/
